@@ -129,13 +129,13 @@
     .hero {
       background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6d28d9 100%);
       color: #fff;
-      padding: 56px 20px;
+      padding: 52px 20px;
     }
     .hero-inner {
       max-width: 1220px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
+      grid-template-columns: 1.15fr 0.85fr;
       gap: 32px;
       align-items: center;
     }
@@ -156,12 +156,19 @@
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 18px;
       backdrop-filter: blur(8px);
     }
-    .hero-panel h3 { color: #fde68a; font-size: 16px; margin-bottom: 12px; }
+    .hero-panel img {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: block;
+      object-fit: cover;
+    }
+    .hero-panel h3 { color: #fde68a; font-size: 16px; margin-bottom: 10px; }
     .hero-panel ul { list-style: none; font-size: 14px; color: #eef2ff; }
-    .hero-panel li { margin-bottom: 9px; }
+    .hero-panel li { margin-bottom: 7px; }
 
     /* Stats strip */
     .stats {
@@ -214,8 +221,16 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .card-img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: block;
     }
     .info-card h3 { font-size: 18px; margin-bottom: 8px; }
     .info-card p { font-size: 14.5px; color: var(--muted); }
@@ -472,6 +487,7 @@
         </div>
       </div>
       <div class="hero-panel">
+        <img src="./assets/hero-campus.png" alt="Little Stories Millennium School campus" />
         <h3>Portal Highlights</h3>
         <ul>
           <li>✓ 15 Classes: NUR, KG1, KG2, CLASS1–CLASS12</li>
@@ -493,7 +509,7 @@
   </div>
 
   <main>
-    <!-- HOME OVERVIEW + QUICK PORTAL ENTRY -->
+    <!-- HOME OVERVIEW -->
     <section class="section-view active" id="view-home">
       <div class="section-head">
         <div>
@@ -504,15 +520,18 @@
       </div>
       <div class="cards-3">
         <div class="info-card">
+          <img class="card-img" src="./assets/wing-preprimary.png" alt="Pre-Primary learning" />
           <h3>Foundational & Primary</h3>
           <p>Play-based growth in Nursery, KG1, KG2 and strong core literacy & numeracy from Class 1 to Class 5.</p>
         </div>
         <div class="info-card">
+          <img class="card-img" src="./assets/hero-campus.png" alt="Middle and Secondary campus learning" />
           <h3>Middle & Secondary</h3>
           <p>Concept clarity, interactive simulations, quizzes, and lab experiments for Class 6 to Class 10.</p>
         </div>
         <div class="info-card">
-          <h3>Senior Secondary</h3>
+          <img class="card-img" src="./assets/wing-secondary.png" alt="Science and Motion digital portal" />
+          <h3>Senior Secondary & Labs</h3>
           <p>Focused stream resources, practice tests, and video revision modules for Class 11 and Class 12.</p>
         </div>
       </div>
@@ -552,21 +571,24 @@
       </div>
       <div class="cards-3">
         <div class="info-card">
+          <img class="card-img" src="./assets/wing-preprimary.png" alt="Pre-Primary Wing" />
           <h3>Pre-Primary (NUR, KG1, KG2)</h3>
           <p>Rhymes, phonics, visual stories, motor games, aur guided parent-child videos.</p>
         </div>
         <div class="info-card">
+          <img class="card-img" src="./assets/hero-campus.png" alt="Classes 1 to 10" />
           <h3>Classes 1 to 10</h3>
           <p>English, Hindi, Sanskrit, Mathematics, Science, EVS, aur Social Science chapter modules.</p>
         </div>
         <div class="info-card">
+          <img class="card-img" src="./assets/wing-secondary.png" alt="Classes 11 and 12" />
           <h3>Classes 11 & 12</h3>
           <p>Subject-wise study sheets, quizzes, virtual experiments, aur revision videos.</p>
         </div>
       </div>
     </section>
 
-    <!-- STUDENT PORTAL (MAIN INTERACTIVE PART) -->
+    <!-- STUDENT PORTAL -->
     <section class="section-view" id="view-portal">
       <div class="status-banner">
         <span id="statusText"><strong>Preview Mode:</strong> Frontend live hai. Backend (Apps Script real code lock + max 3 devices) next phase mein connect hoga.</span>
