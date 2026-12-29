@@ -701,9 +701,9 @@
   </div>
 
   <script>
-    const CONFIG = {
+const CONFIG = {
       schoolName: "Little Stories Millennium School",
-      authApiUrl: "",
+      authApiUrl: "https://script.google.com/macros/s/AKfycby-g_mSa4IqI1WorzrA9ORp-qlP5mGXj6KXnJcdDO3khFQhYQNi98yM3OIiqRdWZ_FURA/exec",
       classes: [
         { id: "NUR", label: "Nursery", group: "Pre-Primary" },
         { id: "KG1", label: "KG 1", group: "Pre-Primary" },
@@ -743,6 +743,172 @@
         ]
       }
     };
+
+    const TAB_LABELS = { STD: "Study", QZE: "Quiz", GME: "Games", EXP: "Experiments", VID: "Videos" };
+    let selectedClass = null;
+    let selectedChapter = null;
+    let selectedTab = "STD";
+    let session = JSON.parse(localStorage.getItem("lsms_session") || "null");
+
+    function getDeviceLabel() {
+      const plat = navigator.platform || "Device";
+      const ua = /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
+      return `${ua} (${plat})`;
+    }
+
+    async function callBackend(payload) {
+      const res = await fetch(CONFIG.authApiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function submitStudentCode() {
+      const code = document.getElementById("studentCodeInput").value.trim().toUpperCase();
+      if (!code) return alert("Kripya student code dalein.");
+
+      try {
+        const data = await callBackend({
+          action: "verify_and_load",
+          student_code: code,
+          class_id: selectedClass ? selectedClass.id : "",
+          page_key: "",
+          device_id: getOrCreateDeviceId(),
+          device_label: getDeviceLabel()
+        });
+
+        if (!data.ok) {
+          alert(data.message || `Access denied (${data.code})`);
+          return;
+        }
+
+        session = {
+          code: data.student_code,
+          name: data.name,
+          classId: data.class_id,
+          sessionId: data.session_id,
+          deviceId: getOrCreateDeviceId()
+        };
+        localStorage.setItem("lsms_session", JSON.stringify(session));
+        updateSessionUI();
+        closeLoginModal();
+        switchSection("portal");
+
+        const assignedCls = CONFIG.classes.find(c => c.id === data.class_id);
+        if (assignedCls) selectClass(assignedCls, false);
+      } catch (err) {
+        alert("Backend se connect nahi ho paya: " + err.message);
+      }
+    }
+
+    function logoutDemo() {
+      session = null;
+      localStorage.removeItem("lsms_session");
+      updateSessionUI();
+    }
+
+    function updateSessionUI() {
+      const statusText = document.getElementById("statusText");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const loginBtn = document.getElementById("loginBtn");
+      if (session) {
+        statusText.innerHTML = `<strong>Verified:</strong> ${session.name || ""} (<code>${session.code}</code>) · Class <strong>${session.classId}</strong> · Session <code>${session.sessionId}</code>`;
+        logoutBtn.style.display = "inline-block";
+        loginBtn.textContent = session.code;
+      } else {
+        statusText.innerHTML = `<strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.`;
+        logoutBtn.style.display = "none";
+        loginBtn.textContent = "Student Login";
+      }
+    }
+
+    async function renderTabContent() {
+      const panel = document.getElementById("tabPanel");
+      if (!selectedClass) return;
+
+      const pageKey = selectedChapter ? `${selectedChapter.id}_${selectedTab}` : `${selectedClass.id}_SUB_CH01_${selectedTab}`;
+
+      // Agar student logged in hai to backend se strict class + device + page check karo
+      if (session && session.code && CONFIG.authApiUrl) {
+        panel.innerHTML = `<div class="empty-state">Verifying access & loading <code>${pageKey}</code>...</div>`;
+        try {
+          const data = await callBackend({
+            action: "verify_and_load",
+            student_code: session.code,
+            class_id: selectedClass.id,
+            page_key: pageKey,
+            device_id: getOrCreateDeviceId(),
+            device_label: getDeviceLabel()
+          });
+
+          if (!data.ok) {
+            panel.innerHTML = `
+              <div class="empty-state">
+                <h3>Access Locked (${data.code})</h3>
+                <p>${data.message || "Aapko is class/tab ka access nahi hai."}</p>
+                <code>${pageKey}</code>
+              </div>`;
+            return;
+          }
+
+          if (data.page && data.page.url_or_id) {
+            if (String(data.page.source_type).toUpperCase() === "YT") {
+              panel.innerHTML = `
+                <strong>${data.page.title || "Chapter Video"}</strong>
+                <iframe class="embed-box" src="${toYouTubeEmbed(data.page.url_or_id)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
+              return;
+            }
+            panel.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <strong>${data.page.title || pageKey}</strong>
+                <a class="btn btn-primary btn-sm" href="${data.page.url_or_id}" target="_blank" rel="noopener">Open Full Page ↗</a>
+              </div>
+              <iframe class="gas-frame" src="${data.page.url_or_id}" title="${data.page.title || pageKey}" loading="lazy"></iframe>`;
+            return;
+          }
+        } catch (err) {
+          panel.innerHTML = `<div class="empty-state"><h3>Backend Error</h3><p>${err.message}</p></div>`;
+          return;
+        }
+      }
+
+      // Guest preview fallback
+      if (!selectedChapter) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
+            <p>Login karke apni assigned class ka content kholein:</p>
+            <code>${pageKey}</code>
+          </div>`;
+        return;
+      }
+
+      const data = selectedChapter.tabs[selectedTab];
+      if (!data || data.type === "EMPTY") {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
+            <p>Tab ready hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
+            <code>${pageKey}</code>
+          </div>`;
+        return;
+      }
+
+      if (data.type === "GAS") {
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <strong>${data.title}</strong>
+            <a class="btn btn-primary btn-sm" href="${data.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
+          </div>
+          <iframe class="gas-frame" src="${data.url}" title="${data.title}" loading="lazy"></iframe>`;
+      } else if (data.type === "YT") {
+        panel.innerHTML = `
+          <strong>${data.title || "Chapter Video"}</strong>
+          <iframe class="embed-box" src="${toYouTubeEmbed(data.url)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
+      }
+    }
 
     const TAB_LABELS = { STD: "Study", QZE: "Quiz", GME: "Games", EXP: "Experiments", VID: "Videos" };
     let selectedClass = null;
