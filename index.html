@@ -1,1 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My First GitHub Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+    h1 {
+      color: #24292f;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #57606a;
+      font-size: 16px;
+    }
+    button {
+      background-color: #2da44e;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background-color: #2c974b;
+    }
+    #msg {
+      margin-top: 15px;
+      color: #0969da;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello GitHub!</h1>
+    <p>Yeh meri pehli live website hai jo maine GitHub par upload ki hai.</p>
+    <button onclick="showMessage()">Test Button</button>
+    <p id="msg"></p>
+  </div>
 
+  <script>
+    function showMessage() {
+      document.getElementById("msg").innerText = "Badhiya! Aapka page sahi kaam kar raha hai.";
+    }
+  </script>
+</body>
+</html>
