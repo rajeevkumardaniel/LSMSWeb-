@@ -1,68 +1,696 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My First GitHub Page</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Stories Millennium School — Student Learning Portal</title>
   <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      height: 100vh;
-      margin: 0;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .card {
-      background: #ffffff;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      text-align: center;
-      max-width: 400px;
-      width: 90%;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
     }
-    h1 {
-      color: #24292f;
-      margin-bottom: 10px;
-    }
-    p {
-      color: #57606a;
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
       font-size: 16px;
+      flex-shrink: 0;
     }
-    button {
-      background-color: #2da44e;
-      color: white;
+    .brand-text strong { display: block; font-size: 16px; line-height: 1.2; }
+    .brand-text span { font-size: 12px; color: var(--muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
       border: none;
-      padding: 10px 20px;
-      font-size: 16px;
-      border-radius: 6px;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      margin-top: 15px;
+      transition: 0.2s ease;
     }
-    button:hover {
-      background-color: #2c974b;
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
     }
-    #msg {
-      margin-top: 15px;
-      color: #0969da;
-      font-weight: bold;
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #fff;
+      padding: 52px 20px;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 30px;
+      align-items: center;
+    }
+    .hero h1 { font-size: clamp(26px, 4vw, 40px); margin-bottom: 12px; line-height: 1.2; }
+    .hero p { font-size: 16px; color: #e0e7ff; max-width: 600px; margin-bottom: 22px; }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-card h3 { font-size: 16px; margin-bottom: 10px; color: #fef3c7; }
+    .hero-card ul { list-style: none; font-size: 14px; color: #e0e7ff; }
+    .hero-card li { margin-bottom: 8px; }
+
+    /* Container */
+    main { max-width: 1200px; margin: 0 auto; padding: 32px 20px 60px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { font-size: 24px; }
+    .section-head p { color: var(--muted); font-size: 14px; }
+
+    /* Status pill */
+    .status-banner {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Class Grid */
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .class-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+    .class-card.active {
+      border: 2px solid var(--primary);
+      background: #eef2ff;
+    }
+    .class-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #e0e7ff;
+      padding: 2px 8px;
+      border-radius: 99px;
+      width: fit-content;
+    }
+    .class-card h3 { font-size: 17px; }
+    .class-card span.sub { font-size: 12px; color: var(--muted); }
+
+    /* Class Workspace */
+    .workspace {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: none;
+    }
+    .workspace.show { display: block; }
+    .workspace-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .chapter-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* 5 Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Tab Content */
+    .tab-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 220px;
+    }
+    .embed-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #000;
+      margin-top: 12px;
+    }
+    .gas-frame {
+      width: 100%;
+      height: 560px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      margin-top: 12px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .empty-state code {
+      display: inline-block;
+      margin-top: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin-bottom: 6px; }
+    .modal p { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .modal-note {
+      font-size: 12px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .gas-frame { height: 420px; }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Hello GitHub!</h1>
-    <p>Yeh meri pehli live website hai jo maine GitHub par upload ki hai.</p>
-    <button onclick="showMessage()">Test Button</button>
-    <p id="msg"></p>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <div class="logo-badge">LS</div>
+        <div class="brand-text">
+          <strong>Little Stories Millennium School</strong>
+          <span>Digital Learning Portal (Nursery – Class 12)</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" onclick="scrollToClasses()">All Classes</button>
+        <button class="btn btn-primary btn-sm" id="loginBtn" onclick="openLoginModal()">Student Code Login</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Every Class. Every Chapter. Interactive Learning.</h1>
+        <p>Access chapter-wise Study notes, Quizzes, Games, Experiments, and YouTube Videos — organized cleanly from Nursery to Class 12 with unique student code access.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" style="background:#f59e0b; color:#0f172a;" onclick="scrollToClasses()">Explore Classes</button>
+          <button class="btn" style="background:rgba(255,255,255,0.16); color:#fff;" onclick="openLoginModal()">Enter Student Code</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Portal Access Rules</h3>
+        <ul>
+          <li>✓ Class-locked access via unique Student Code</li>
+          <li>✓ 5 Tabs per chapter: Study, Quiz, Games, Experiments, Videos</li>
+          <li>✓ Unlimited study & quiz attempts</li>
+          <li>✓ Max 3 devices per student (session renewable)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="status-banner" id="statusBanner">
+      <span id="statusText"><strong>Preview Mode:</strong> Frontend design ready hai. Backend (Apps Script real lock + max 3 devices) baad mein connect hoga.</span>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none;" onclick="logoutDemo()">Logout</button>
+    </div>
+
+    <div class="section-head" id="classesSection">
+      <div>
+        <h2>Select Your Class</h2>
+        <p>Nursery, KG1, KG2 aur Class 1 se Class 12 tak ke sabhi sections yahan available hain.</p>
+      </div>
+    </div>
+
+    <div class="class-grid" id="classGrid"></div>
+
+    <section class="workspace" id="workspace">
+      <div class="workspace-top">
+        <div>
+          <h2 id="wsTitle">Class</h2>
+          <p id="wsSubtitle" style="color:var(--muted); font-size:14px;">Select a chapter and tab below</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeWorkspace()">Close Class</button>
+      </div>
+
+      <div class="chapter-list" id="chapterList"></div>
+
+      <div class="tabs" id="tabBar">
+        <button class="tab-btn active" data-tab="STD" onclick="selectTab('STD')">Study</button>
+        <button class="tab-btn" data-tab="QZE" onclick="selectTab('QZE')">Quiz</button>
+        <button class="tab-btn" data-tab="GME" onclick="selectTab('GME')">Games</button>
+        <button class="tab-btn" data-tab="EXP" onclick="selectTab('EXP')">Experiments</button>
+        <button class="tab-btn" data-tab="VID" onclick="selectTab('VID')">Videos</button>
+      </div>
+
+      <div class="tab-panel" id="tabPanel"></div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Little Stories Millennium School · Student Learning Portal
+  </footer>
+
+  <!-- Student Code Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal">
+      <h3>Student Code Login</h3>
+      <p>Apna unique student code dalein (backend connect hone ke baad real verification aur max 3-device lock yahin se chalega).</p>
+      <input type="text" id="studentCodeInput" placeholder="e.g. LSMS-C09-001" />
+      <div class="modal-note">
+        <strong>Device ID (Ready):</strong> <span id="deviceIdPreview"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeLoginModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitStudentCode()">Verify Code</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    function showMessage() {
-      document.getElementById("msg").innerText = "Badhiya! Aapka page sahi kaam kar raha hai.";
+    /**
+     * CENTRAL CONFIG — Baad mein sirf yahan Apps Script Web App URL & chapter links add karne hain.
+     */
+    const CONFIG = {
+      schoolName: "Little Stories Millennium School",
+      authApiUrl: "", // Future: Apps Script Web App URL for real student_code + max 3 device lock
+      classes: [
+        { id: "NUR", label: "Nursery", group: "Pre-Primary" },
+        { id: "KG1", label: "KG 1", group: "Pre-Primary" },
+        { id: "KG2", label: "KG 2", group: "Pre-Primary" },
+        { id: "CLASS1", label: "Class 1", group: "Primary" },
+        { id: "CLASS2", label: "Class 2", group: "Primary" },
+        { id: "CLASS3", label: "Class 3", group: "Primary" },
+        { id: "CLASS4", label: "Class 4", group: "Primary" },
+        { id: "CLASS5", label: "Class 5", group: "Primary" },
+        { id: "CLASS6", label: "Class 6", group: "Middle" },
+        { id: "CLASS7", label: "Class 7", group: "Middle" },
+        { id: "CLASS8", label: "Class 8", group: "Middle" },
+        { id: "CLASS9", label: "Class 9", group: "Secondary" },
+        { id: "CLASS10", label: "Class 10", group: "Secondary" },
+        { id: "CLASS11", label: "Class 11", group: "Senior Secondary" },
+        { id: "CLASS12", label: "Class 12", group: "Senior Secondary" }
+      ],
+      /**
+       * Chapter & 5-Tab Registry (Key format: <CLASS>_<SUB>_<CH>_<TAB>)
+       * Abhi CLASS9 Science Chapter 8 Motion demo link added hai.
+       */
+      chapters: {
+        CLASS9: [
+          {
+            id: "CLASS9_SCI_CH08",
+            subject: "SCI",
+            chapterNo: "CH08",
+            title: "Science · Ch 8: Motion",
+            tabs: {
+              STD: {
+                type: "GAS",
+                title: "Motion — Interactive Study Page",
+                url: "https://script.google.com/macros/s/AKfycbyCb-Mgtxv1qTEMkN0saXJKDkMJPo1zuhvJ-7jdevDmuwwH2iCr6qovzQPTepCLiXyj/exec?page=Cl9_Ch2"
+              },
+              QZE: { type: "EMPTY", key: "CLASS9_SCI_CH08_QZE" },
+              GME: { type: "EMPTY", key: "CLASS9_SCI_CH08_GME" },
+              EXP: { type: "EMPTY", key: "CLASS9_SCI_CH08_EXP" },
+              VID: { type: "EMPTY", key: "CLASS9_SCI_CH08_VID" }
+            }
+          }
+        ]
+      }
+    };
+
+    const TAB_LABELS = {
+      STD: "Study",
+      QZE: "Quiz",
+      GME: "Games",
+      EXP: "Experiments",
+      VID: "Videos"
+    };
+
+    let selectedClass = null;
+    let selectedChapter = null;
+    let selectedTab = "STD";
+    let session = JSON.parse(localStorage.getItem("lsms_demo_session") || "null");
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem("lsms_device_id");
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+        localStorage.setItem("lsms_device_id", id);
+      }
+      return id;
     }
+
+    function renderClasses() {
+      const grid = document.getElementById("classGrid");
+      grid.innerHTML = "";
+      CONFIG.classes.forEach(cls => {
+        const btn = document.createElement("button");
+        btn.className = "class-card" + (selectedClass?.id === cls.id ? " active" : "");
+        btn.innerHTML = `
+          <span class="class-tag">${cls.id}</span>
+          <h3>${cls.label}</h3>
+          <span class="sub">${cls.group}</span>
+        `;
+        btn.onclick = () => selectClass(cls);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectClass(cls) {
+      selectedClass = cls;
+      renderClasses();
+
+      const ws = document.getElementById("workspace");
+      ws.classList.add("show");
+      document.getElementById("wsTitle").textContent = `${cls.label} (${cls.id})`;
+      document.getElementById("wsSubtitle").textContent = `${cls.group} · 5 Tabs per Chapter`;
+
+      const chapters = CONFIG.chapters[cls.id] || [];
+      const list = document.getElementById("chapterList");
+      list.innerHTML = "";
+
+      if (chapters.length === 0) {
+        selectedChapter = null;
+        document.getElementById("wsSubtitle").textContent = `${cls.group} · Chapters jald hi add honge`;
+        renderTabContent();
+      } else {
+        selectedChapter = chapters[0];
+        chapters.forEach(ch => {
+          const chip = document.createElement("button");
+          chip.className = "chip" + (selectedChapter.id === ch.id ? " active" : "");
+          chip.textContent = ch.title;
+          chip.onclick = () => {
+            selectedChapter = ch;
+            Array.from(list.children).forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            renderTabContent();
+          };
+          list.appendChild(chip);
+        });
+        selectTab("STD");
+      }
+
+      ws.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function selectTab(tabKey) {
+      selectedTab = tabKey;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+      renderTabContent();
+    }
+
+    function toYouTubeEmbed(url) {
+      if (!url) return "";
+      const match = url.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return match ? `https://www.youtube-nocookie.com/embed/${match[1]}` : url;
+    }
+
+    function renderTabContent() {
+      const panel = document.getElementById("tabPanel");
+
+      if (!selectedClass) return;
+
+      if (!selectedChapter) {
+        const sampleKey = `${selectedClass.id}_SUB_CH01_${selectedTab}`;
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
+            <p>Is class ke backend pages abhi jode nahi gaye hain. Jab ready honge to is key format se link honge:</p>
+            <code>${sampleKey}</code>
+          </div>
+        `;
+        return;
+      }
+
+      const data = selectedChapter.tabs[selectedTab];
+      if (!data || data.type === "EMPTY") {
+        const key = `${selectedChapter.id}_${selectedTab}`;
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
+            <p>Yeh tab ready hai — backend content aate hi yahan link ho jayega.</p>
+            <code>${key}</code>
+          </div>
+        `;
+        return;
+      }
+
+      if (data.type === "GAS") {
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <strong>${data.title}</strong>
+            <a class="btn btn-primary btn-sm" href="${data.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
+          </div>
+          <iframe class="gas-frame" src="${data.url}" title="${data.title}" loading="lazy"></iframe>
+        `;
+        return;
+      }
+
+      if (data.type === "YT") {
+        const embedUrl = toYouTubeEmbed(data.url);
+        panel.innerHTML = `
+          <strong>${data.title || "Chapter Video"}</strong>
+          <iframe class="embed-box" src="${embedUrl}" title="YouTube video" allowfullscreen loading="lazy"></iframe>
+        `;
+      }
+    }
+
+    function closeWorkspace() {
+      document.getElementById("workspace").classList.remove("show");
+      selectedClass = null;
+      renderClasses();
+    }
+
+    function scrollToClasses() {
+      document.getElementById("classesSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openLoginModal() {
+      document.getElementById("deviceIdPreview").textContent = getOrCreateDeviceId();
+      document.getElementById("loginModal").classList.add("open");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.remove("open");
+    }
+
+    function submitStudentCode() {
+      const code = document.getElementById("studentCodeInput").value.trim().toUpperCase();
+      if (!code) {
+        alert("Kripya student code dalein.");
+        return;
+      }
+      // Preview mode session (future: call CONFIG.authApiUrl for real lock & max 3 devices check)
+      session = { code, deviceId: getOrCreateDeviceId() };
+      localStorage.setItem("lsms_demo_session", JSON.stringify(session));
+      updateSessionUI();
+      closeLoginModal();
+    }
+
+    function logoutDemo() {
+      session = null;
+      localStorage.removeItem("lsms_demo_session");
+      updateSessionUI();
+    }
+
+    function updateSessionUI() {
+      const statusText = document.getElementById("statusText");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const loginBtn = document.getElementById("loginBtn");
+
+      if (session) {
+        statusText.innerHTML = `<strong>Logged In (Preview):</strong> Code <code>${session.code}</code> · Device <code>${session.deviceId}</code> (Real class-lock backend next phase mein judega).`;
+        logoutBtn.style.display = "inline-block";
+        loginBtn.textContent = session.code;
+      } else {
+        statusText.innerHTML = `<strong>Preview Mode:</strong> Frontend design ready hai. Backend (Apps Script real lock + max 3 devices) baad mein connect hoga.`;
+        logoutBtn.style.display = "none";
+        loginBtn.textContent = "Student Code Login";
+      }
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    renderClasses();
+    updateSessionUI();
   </script>
 </body>
 </html>
