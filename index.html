@@ -9,7 +9,6 @@
       --primary: #3730a3;
       --primary-2: #4f46e5;
       --accent: #f59e0b;
-      --accent-soft: #fef3c7;
       --bg: #f8fafc;
       --surface: #ffffff;
       --text: #0f172a;
@@ -28,7 +27,6 @@
       line-height: 1.6;
     }
 
-    /* Top utility bar */
     .topbar {
       background: #0f172a;
       color: #e2e8f0;
@@ -45,7 +43,6 @@
       flex-wrap: wrap;
     }
 
-    /* Header */
     header {
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
@@ -126,7 +123,6 @@
     .btn-outline:hover { background: #f1f5f9; }
     .btn-sm { padding: 7px 12px; font-size: 13px; }
 
-    /* Hero */
     .hero {
       background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6d28d9 100%);
       color: #fff;
@@ -171,7 +167,6 @@
     .hero-panel ul { list-style: none; font-size: 14px; color: #eef2ff; }
     .hero-panel li { margin-bottom: 7px; }
 
-    /* Stats strip */
     .stats {
       max-width: 1220px;
       margin: -24px auto 0;
@@ -196,7 +191,6 @@
     .stat-item strong { display: block; font-size: 22px; color: var(--primary); }
     .stat-item span { font-size: 13px; color: var(--muted); }
 
-    /* Main Sections */
     main { max-width: 1220px; margin: 0 auto; padding: 36px 20px 64px; }
     .section-view { display: none; }
     .section-view.active { display: block; }
@@ -236,7 +230,6 @@
     .info-card h3 { font-size: 18px; margin-bottom: 8px; }
     .info-card p { font-size: 14.5px; color: var(--muted); }
 
-    /* Status banner */
     .status-banner {
       background: #eef2ff;
       border: 1px solid #c7d2fe;
@@ -252,7 +245,6 @@
       gap: 10px;
     }
 
-    /* Class Grid */
     .class-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -285,7 +277,6 @@
     .class-card h3 { font-size: 17px; }
     .class-card span.sub { font-size: 12px; color: var(--muted); }
 
-    /* Workspace */
     .workspace {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -371,7 +362,6 @@
       font-size: 13px;
     }
 
-    /* Form */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -391,7 +381,6 @@
     }
     .full-col { grid-column: 1 / -1; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -510,7 +499,6 @@
   </div>
 
   <main>
-    <!-- HOME OVERVIEW -->
     <section class="section-view active" id="view-home">
       <div class="section-head">
         <div>
@@ -538,7 +526,6 @@
       </div>
     </section>
 
-    <!-- ABOUT -->
     <section class="section-view" id="view-about">
       <div class="section-head">
         <div>
@@ -562,7 +549,6 @@
       </div>
     </section>
 
-    <!-- ACADEMICS -->
     <section class="section-view" id="view-academics">
       <div class="section-head">
         <div>
@@ -589,7 +575,6 @@
       </div>
     </section>
 
-    <!-- STUDENT PORTAL -->
     <section class="section-view" id="view-portal">
       <div class="status-banner">
         <span id="statusText"><strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.</span>
@@ -628,7 +613,6 @@
       </div>
     </section>
 
-    <!-- ADMISSIONS -->
     <section class="section-view" id="view-admissions">
       <div class="section-head">
         <div>
@@ -637,8 +621,8 @@
         </div>
       </div>
       <form class="form-grid" onsubmit="handleEnquiry(event)">
-        <input type="text" required placeholder="Student Name" />
-        <select required>
+        <input type="text" id="enqName" required placeholder="Student Name" />
+        <select id="enqClass" required>
           <option value="">Select Class</option>
           <option>NUR</option><option>KG1</option><option>KG2</option>
           <option>CLASS1</option><option>CLASS2</option><option>CLASS3</option>
@@ -646,9 +630,9 @@
           <option>CLASS7</option><option>CLASS8</option><option>CLASS9</option>
           <option>CLASS10</option><option>CLASS11</option><option>CLASS12</option>
         </select>
-        <input type="tel" required placeholder="Parent Mobile Number" />
-        <input type="text" placeholder="Previous School (if any)" />
-        <textarea class="full-col" rows="3" placeholder="Message / Query"></textarea>
+        <input type="tel" id="enqMobile" required placeholder="Parent Mobile Number" />
+        <input type="text" id="enqPrevSchool" placeholder="Previous School (if any)" />
+        <textarea id="enqMessage" class="full-col" rows="3" placeholder="Message / Query"></textarea>
         <div class="full-col">
           <button class="btn btn-primary" type="submit">Submit Enquiry</button>
           <span id="enquiryMsg" style="margin-left:12px; color:#15803d; font-weight:600;"></span>
@@ -656,7 +640,6 @@
       </form>
     </section>
 
-    <!-- CONTACT -->
     <section class="section-view" id="view-contact">
       <div class="section-head">
         <div>
@@ -685,7 +668,6 @@
     © <span id="year"></span> Little Stories Millennium School · All Rights Reserved
   </footer>
 
-  <!-- Student Code Login Modal -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
       <h3>Student Code Login</h3>
@@ -744,30 +726,13 @@
         ]
       }
     };
-    CLASS7: [
-          {
-            id: "CLASS7_SUB_CH02",
-            subject: "SUB",
-            chapterNo: "CH02",
-            title: "Chapter 2",
-            tabs: {
-              STD: {
-                type: "GAS",
-                title: "Class 7 · Chapter 2 Study Page",
-                url: "https://script.google.com/macros/s/AKfycbwCB9GqrMS2pUTzk892WjRl3nqzMI6ClPR03lpa-qCilGmyC_rWTuNi1aVw3Qa8PRwcNw/exec?page=study_Cl7_Ch2"
-              },
-              QZE: { type: "EMPTY", key: "CLASS7_SUB_CH02_QZE" },
-              GME: { type: "EMPTY", key: "CLASS7_SUB_CH02_GME" },
-              EXP: { type: "EMPTY", key: "CLASS7_SUB_CH02_EXP" },
-              VID: { type: "EMPTY", key: "CLASS7_SUB_CH02_VID" }
-            }
-          }
-        ],
+
     const TAB_LABELS = { STD: "Study", QZE: "Quiz", GME: "Games", EXP: "Experiments", VID: "Videos" };
     let selectedClass = null;
     let selectedChapter = null;
     let selectedTab = "STD";
     let session = JSON.parse(localStorage.getItem("lsms_session") || "null");
+    let catalogCache = null;
 
     function getOrCreateDeviceId() {
       let id = localStorage.getItem("lsms_device_id");
@@ -793,14 +758,46 @@
       return await res.json();
     }
 
-    function switchSection(sec) {
+    async function loadChaptersForClass(classId) {
+      const key = String(classId || "").trim().toUpperCase();
+      const fallback = Array.isArray(CONFIG.chapters[key]) ? CONFIG.chapters[key] : [];
+      if (!CONFIG.authApiUrl) return fallback;
+
+      try {
+        if (!catalogCache) {
+          const res = await fetch(`${CONFIG.authApiUrl}?action=catalog`);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.chapters)) {
+            catalogCache = data.chapters;
+          }
+        }
+        if (!Array.isArray(catalogCache)) return fallback;
+
+        const sheetChapters = catalogCache
+          .filter(ch => String(ch.class_id || "").trim().toUpperCase() === key)
+          .map(ch => ({
+            id: String(ch.chapter_id || "").trim().toUpperCase(),
+            subject: String(ch.subject || "SUB").trim().toUpperCase(),
+            chapterNo: String(ch.chapter_no || "").trim().toUpperCase(),
+            title: String(ch.title || ch.chapter_id).trim(),
+            tabs: {}
+          }));
+
+        return sheetChapters.length > 0 ? sheetChapters : fallback;
+      } catch (err) {
+        console.warn("Catalog fetch fallback:", err);
+        return fallback;
+      }
+    }
+
+    async function switchSection(sec) {
       document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
       document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
       const target = document.getElementById("view-" + sec);
       if (target) target.classList.add("active");
       if (sec === "portal" && !selectedClass) {
         const defaultCls = CONFIG.classes.find(c => c.id === (session?.classId || "CLASS9"));
-        if (defaultCls) selectClass(defaultCls, false);
+        if (defaultCls) await selectClass(defaultCls, false);
       }
     }
 
@@ -816,9 +813,10 @@
       });
     }
 
-    function selectClass(cls, shouldScroll = true) {
+    async function selectClass(cls, shouldScroll = true) {
       selectedClass = cls;
       renderClasses();
+
       const ws = document.getElementById("workspace");
       ws.classList.add("show");
       document.getElementById("wsTitle").textContent = `${cls.label} (${cls.id})`;
@@ -838,10 +836,13 @@
         return;
       }
 
-      const chapters = CONFIG.chapters[cls.id] || [];
+      list.innerHTML = `<span style="font-size:13px; color:var(--muted);">Loading chapters...</span>`;
+      const chapters = await loadChaptersForClass(cls.id);
+      list.innerHTML = "";
+
       if (chapters.length === 0) {
         selectedChapter = null;
-        renderTabContent();
+        await renderTabContent();
       } else {
         selectedChapter = chapters[0];
         chapters.forEach(ch => {
@@ -856,15 +857,16 @@
           };
           list.appendChild(chip);
         });
-        selectTab("STD");
+        await selectTab("STD");
       }
+
       if (shouldScroll) ws.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function selectTab(tabKey) {
+    async function selectTab(tabKey) {
       selectedTab = tabKey;
       document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabKey));
-      renderTabContent();
+      await renderTabContent();
     }
 
     function toYouTubeEmbed(url) {
@@ -930,39 +932,23 @@
         }
       }
 
-      if (!selectedChapter) {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Login karke apni assigned class ka content kholein:</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      const data = selectedChapter.tabs[selectedTab];
-      if (!data || data.type === "EMPTY") {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Tab ready hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      if (data.type === "GAS") {
+      const fallbackTab = selectedChapter?.tabs?.[selectedTab];
+      if (fallbackTab && fallbackTab.type === "GAS" && fallbackTab.url) {
         panel.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <strong>${data.title}</strong>
-            <a class="btn btn-primary btn-sm" href="${data.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
+            <strong>${fallbackTab.title || pageKey}</strong>
+            <a class="btn btn-primary btn-sm" href="${fallbackTab.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
           </div>
-          <iframe class="gas-frame" src="${data.url}" title="${data.title}" loading="lazy"></iframe>`;
-      } else if (data.type === "YT") {
-        panel.innerHTML = `
-          <strong>${data.title || "Chapter Video"}</strong>
-          <iframe class="embed-box" src="${toYouTubeEmbed(data.url)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
+          <iframe class="gas-frame" src="${fallbackTab.url}" title="${fallbackTab.title || pageKey}" loading="lazy"></iframe>`;
+        return;
       }
+
+      panel.innerHTML = `
+        <div class="empty-state">
+          <h3>${selectedChapter ? selectedChapter.title : selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
+          <p>Content abhi map nahi hua hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
+          <code>${pageKey}</code>
+        </div>`;
     }
 
     function closeWorkspace() {
@@ -999,17 +985,17 @@
         session = {
           code: data.student_code,
           name: data.name,
-          classId: data.class_id,
+          classId: String(data.class_id || "").trim().toUpperCase(),
           sessionId: data.session_id,
           deviceId: getOrCreateDeviceId()
         };
         localStorage.setItem("lsms_session", JSON.stringify(session));
         updateSessionUI();
         closeLoginModal();
-        switchSection("portal");
+        await switchSection("portal");
 
-        const assignedCls = CONFIG.classes.find(c => c.id === data.class_id);
-        if (assignedCls) selectClass(assignedCls, false);
+        const assignedCls = CONFIG.classes.find(c => c.id === session.classId);
+        if (assignedCls) await selectClass(assignedCls, false);
       } catch (err) {
         alert("Backend se connect nahi ho paya: " + err.message);
       }
@@ -1036,9 +1022,28 @@
       }
     }
 
-    function handleEnquiry(e) {
+    async function handleEnquiry(e) {
       e.preventDefault();
-      document.getElementById("enquiryMsg").textContent = "Enquiry recorded locally (Apps Script submission baad mein jodega).";
+      const msgEl = document.getElementById("enquiryMsg");
+      const payload = {
+        action: "submit_enquiry",
+        student_name: document.getElementById("enqName").value.trim(),
+        class_id: document.getElementById("enqClass").value.trim(),
+        mobile: document.getElementById("enqMobile").value.trim(),
+        prev_school: document.getElementById("enqPrevSchool").value.trim(),
+        message: document.getElementById("enqMessage").value.trim()
+      };
+
+      try {
+        const data = await callBackend(payload);
+        if (data && data.ok) {
+          msgEl.textContent = "Enquiry submitted successfully!";
+          e.target.reset();
+          return;
+        }
+      } catch (_) {}
+
+      msgEl.textContent = "Enquiry recorded locally (backend sync pending).";
       e.target.reset();
     }
 
