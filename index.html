@@ -117,6 +117,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn-primary { background: var(--primary-2); color: #fff; }
     .btn-primary:hover { background: var(--primary); }
@@ -591,7 +592,7 @@
     <!-- STUDENT PORTAL -->
     <section class="section-view" id="view-portal">
       <div class="status-banner">
-        <span id="statusText"><strong>Preview Mode:</strong> Frontend live hai. Backend (Apps Script real code lock + max 3 devices) next phase mein connect hoga.</span>
+        <span id="statusText"><strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.</span>
         <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none;" onclick="logoutDemo()">Logout</button>
       </div>
 
@@ -688,8 +689,8 @@
   <div class="modal-backdrop" id="loginModal">
     <div class="modal">
       <h3>Student Code Login</h3>
-      <p style="font-size:14px; color:var(--muted);">Apna unique student code dalein (Apps Script backend connect hone ke baad real class lock & max 3 devices check honge).</p>
-      <input type="text" id="studentCodeInput" placeholder="e.g. LSMS-CLASS9-001" />
+      <p style="font-size:14px; color:var(--muted);">Apna unique student code dalein (Apps Script backend se class lock & max 3 devices verify honge).</p>
+      <input type="text" id="studentCodeInput" placeholder="e.g. LSMS-C09-001" />
       <div class="modal-note">
         <strong>Device ID:</strong> <span id="deviceIdPreview"></span>
       </div>
@@ -701,7 +702,7 @@
   </div>
 
   <script>
-const CONFIG = {
+    const CONFIG = {
       schoolName: "Little Stories Millennium School",
       authApiUrl: "https://script.google.com/macros/s/AKfycby-g_mSa4IqI1WorzrA9ORp-qlP5mGXj6KXnJcdDO3khFQhYQNi98yM3OIiqRdWZ_FURA/exec",
       classes: [
@@ -750,348 +751,6 @@ const CONFIG = {
     let selectedTab = "STD";
     let session = JSON.parse(localStorage.getItem("lsms_session") || "null");
 
-    function getDeviceLabel() {
-      const plat = navigator.platform || "Device";
-      const ua = /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
-      return `${ua} (${plat})`;
-    }
-
-    async function callBackend(payload) {
-      const res = await fetch(CONFIG.authApiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    async function submitStudentCode() {
-      const code = document.getElementById("studentCodeInput").value.trim().toUpperCase();
-      if (!code) return alert("Kripya student code dalein.");
-
-      try {
-        const data = await callBackend({
-          action: "verify_and_load",
-          student_code: code,
-          class_id: selectedClass ? selectedClass.id : "",
-          page_key: "",
-          device_id: getOrCreateDeviceId(),
-          device_label: getDeviceLabel()
-        });
-
-        if (!data.ok) {
-          alert(data.message || `Access denied (${data.code})`);
-          return;
-        }
-
-        session = {
-          code: data.student_code,
-          name: data.name,
-          classId: data.class_id,
-          sessionId: data.session_id,
-          deviceId: getOrCreateDeviceId()
-        };
-        localStorage.setItem("lsms_session", JSON.stringify(session));
-        updateSessionUI();
-        closeLoginModal();
-        switchSection("portal");
-
-        const assignedCls = CONFIG.classes.find(c => c.id === data.class_id);
-        if (assignedCls) selectClass(assignedCls, false);
-      } catch (err) {
-        alert("Backend se connect nahi ho paya: " + err.message);
-      }
-    }
-
-    function logoutDemo() {
-      session = null;
-      localStorage.removeItem("lsms_session");
-      updateSessionUI();
-    }
-
-    function updateSessionUI() {
-      const statusText = document.getElementById("statusText");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const loginBtn = document.getElementById("loginBtn");
-      if (session) {
-        statusText.innerHTML = `<strong>Verified:</strong> ${session.name || ""} (<code>${session.code}</code>) · Class <strong>${session.classId}</strong> · Session <code>${session.sessionId}</code>`;
-        logoutBtn.style.display = "inline-block";
-        loginBtn.textContent = session.code;
-      } else {
-        statusText.innerHTML = `<strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.`;
-        logoutBtn.style.display = "none";
-        loginBtn.textContent = "Student Login";
-      }
-    }
-
-    async function renderTabContent() {
-      const panel = document.getElementById("tabPanel");
-      if (!selectedClass) return;
-
-      const pageKey = selectedChapter ? `${selectedChapter.id}_${selectedTab}` : `${selectedClass.id}_SUB_CH01_${selectedTab}`;
-
-      // Agar student logged in hai to backend se strict class + device + page check karo
-      if (session && session.code && CONFIG.authApiUrl) {
-        panel.innerHTML = `<div class="empty-state">Verifying access & loading <code>${pageKey}</code>...</div>`;
-        try {
-          const data = await callBackend({
-            action: "verify_and_load",
-            student_code: session.code,
-            class_id: selectedClass.id,
-            page_key: pageKey,
-            device_id: getOrCreateDeviceId(),
-            device_label: getDeviceLabel()
-          });
-
-          if (!data.ok) {
-            panel.innerHTML = `
-              <div class="empty-state">
-                <h3>Access Locked (${data.code})</h3>
-                <p>${data.message || "Aapko is class/tab ka access nahi hai."}</p>
-                <code>${pageKey}</code>
-              </div>`;
-            return;
-          }
-
-          if (data.page && data.page.url_or_id) {
-            if (String(data.page.source_type).toUpperCase() === "YT") {
-              panel.innerHTML = `
-                <strong>${data.page.title || "Chapter Video"}</strong>
-                <iframe class="embed-box" src="${toYouTubeEmbed(data.page.url_or_id)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
-              return;
-            }
-            panel.innerHTML = `
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <strong>${data.page.title || pageKey}</strong>
-                <a class="btn btn-primary btn-sm" href="${data.page.url_or_id}" target="_blank" rel="noopener">Open Full Page ↗</a>
-              </div>
-              <iframe class="gas-frame" src="${data.page.url_or_id}" title="${data.page.title || pageKey}" loading="lazy"></iframe>`;
-            return;
-          }
-        } catch (err) {
-          panel.innerHTML = `<div class="empty-state"><h3>Backend Error</h3><p>${err.message}</p></div>`;
-          return;
-        }
-      }
-
-      // Guest preview fallback
-      if (!selectedChapter) {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Login karke apni assigned class ka content kholein:</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      const data = selectedChapter.tabs[selectedTab];
-      if (!data || data.type === "EMPTY") {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Tab ready hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      if (data.type === "GAS") {
-        panel.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <strong>${data.title}</strong>
-            <a class="btn btn-primary btn-sm" href="${data.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
-          </div>
-          <iframe class="gas-frame" src="${data.url}" title="${data.title}" loading="lazy"></iframe>`;
-      } else if (data.type === "YT") {
-        panel.innerHTML = `
-          <strong>${data.title || "Chapter Video"}</strong>
-          <iframe class="embed-box" src="${toYouTubeEmbed(data.url)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
-      }
-    }
-    const TAB_LABELS = { STD: "Study", QZE: "Quiz", GME: "Games", EXP: "Experiments", VID: "Videos" };
-    let selectedClass = null;
-    let selectedChapter = null;
-    let selectedTab = "STD";
-    let session = JSON.parse(localStorage.getItem("lsms_session") || "null");
-
-    function getDeviceLabel() {
-      const plat = navigator.platform || "Device";
-      const ua = /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
-      return `${ua} (${plat})`;
-    }
-
-    async function callBackend(payload) {
-      const res = await fetch(CONFIG.authApiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    async function submitStudentCode() {
-      const code = document.getElementById("studentCodeInput").value.trim().toUpperCase();
-      if (!code) return alert("Kripya student code dalein.");
-
-      try {
-        const data = await callBackend({
-          action: "verify_and_load",
-          student_code: code,
-          class_id: selectedClass ? selectedClass.id : "",
-          page_key: "",
-          device_id: getOrCreateDeviceId(),
-          device_label: getDeviceLabel()
-        });
-
-        if (!data.ok) {
-          alert(data.message || `Access denied (${data.code})`);
-          return;
-        }
-
-        session = {
-          code: data.student_code,
-          name: data.name,
-          classId: data.class_id,
-          sessionId: data.session_id,
-          deviceId: getOrCreateDeviceId()
-        };
-        localStorage.setItem("lsms_session", JSON.stringify(session));
-        updateSessionUI();
-        closeLoginModal();
-        switchSection("portal");
-
-        const assignedCls = CONFIG.classes.find(c => c.id === data.class_id);
-        if (assignedCls) selectClass(assignedCls, false);
-      } catch (err) {
-        alert("Backend se connect nahi ho paya: " + err.message);
-      }
-    }
-
-    function logoutDemo() {
-      session = null;
-      localStorage.removeItem("lsms_session");
-      updateSessionUI();
-    }
-
-    function updateSessionUI() {
-      const statusText = document.getElementById("statusText");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const loginBtn = document.getElementById("loginBtn");
-      if (session) {
-        statusText.innerHTML = `<strong>Verified:</strong> ${session.name || ""} (<code>${session.code}</code>) · Class <strong>${session.classId}</strong> · Session <code>${session.sessionId}</code>`;
-        logoutBtn.style.display = "inline-block";
-        loginBtn.textContent = session.code;
-      } else {
-        statusText.innerHTML = `<strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.`;
-        logoutBtn.style.display = "none";
-        loginBtn.textContent = "Student Login";
-      }
-    }
-
-    async function renderTabContent() {
-      const panel = document.getElementById("tabPanel");
-      if (!selectedClass) return;
-
-      const pageKey = selectedChapter ? `${selectedChapter.id}_${selectedTab}` : `${selectedClass.id}_SUB_CH01_${selectedTab}`;
-
-      // Agar student logged in hai to backend se strict class + device + page check karo
-      if (session && session.code && CONFIG.authApiUrl) {
-        panel.innerHTML = `<div class="empty-state">Verifying access & loading <code>${pageKey}</code>...</div>`;
-        try {
-          const data = await callBackend({
-            action: "verify_and_load",
-            student_code: session.code,
-            class_id: selectedClass.id,
-            page_key: pageKey,
-            device_id: getOrCreateDeviceId(),
-            device_label: getDeviceLabel()
-          });
-
-          if (!data.ok) {
-            panel.innerHTML = `
-              <div class="empty-state">
-                <h3>Access Locked (${data.code})</h3>
-                <p>${data.message || "Aapko is class/tab ka access nahi hai."}</p>
-                <code>${pageKey}</code>
-              </div>`;
-            return;
-          }
-
-          if (data.page && data.page.url_or_id) {
-            if (String(data.page.source_type).toUpperCase() === "YT") {
-              panel.innerHTML = `
-                <strong>${data.page.title || "Chapter Video"}</strong>
-                <iframe class="embed-box" src="${toYouTubeEmbed(data.page.url_or_id)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
-              return;
-            }
-            panel.innerHTML = `
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <strong>${data.page.title || pageKey}</strong>
-                <a class="btn btn-primary btn-sm" href="${data.page.url_or_id}" target="_blank" rel="noopener">Open Full Page ↗</a>
-              </div>
-              <iframe class="gas-frame" src="${data.page.url_or_id}" title="${data.page.title || pageKey}" loading="lazy"></iframe>`;
-            return;
-          }
-        } catch (err) {
-          panel.innerHTML = `<div class="empty-state"><h3>Backend Error</h3><p>${err.message}</p></div>`;
-          return;
-        }
-      }
-
-      // Guest preview fallback
-      if (!selectedChapter) {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Login karke apni assigned class ka content kholein:</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      const data = selectedChapter.tabs[selectedTab];
-      if (!data || data.type === "EMPTY") {
-        panel.innerHTML = `
-          <div class="empty-state">
-            <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Tab ready hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
-            <code>${pageKey}</code>
-          </div>`;
-        return;
-      }
-
-      if (data.type === "GAS") {
-        panel.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <strong>${data.title}</strong>
-            <a class="btn btn-primary btn-sm" href="${data.url}" target="_blank" rel="noopener">Open Full Page ↗</a>
-          </div>
-          <iframe class="gas-frame" src="${data.url}" title="${data.title}" loading="lazy"></iframe>`;
-      } else if (data.type === "YT") {
-        panel.innerHTML = `
-          <strong>${data.title || "Chapter Video"}</strong>
-          <iframe class="embed-box" src="${toYouTubeEmbed(data.url)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
-      }
-    }
-
-    const TAB_LABELS = { STD: "Study", QZE: "Quiz", GME: "Games", EXP: "Experiments", VID: "Videos" };
-    let selectedClass = null;
-    let selectedChapter = null;
-    let selectedTab = "STD";
-    let session = JSON.parse(localStorage.getItem("lsms_demo_session") || "null");
-
-    function switchSection(sec) {
-      document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
-      document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
-      const target = document.getElementById("view-" + sec);
-      if (target) target.classList.add("active");
-      if (sec === "portal" && !selectedClass) {
-        const cls9 = CONFIG.classes.find(c => c.id === "CLASS9");
-        if (cls9) selectClass(cls9, false);
-      }
-    }
-
     function getOrCreateDeviceId() {
       let id = localStorage.getItem("lsms_device_id");
       if (!id) {
@@ -1099,6 +758,32 @@ const CONFIG = {
         localStorage.setItem("lsms_device_id", id);
       }
       return id;
+    }
+
+    function getDeviceLabel() {
+      const plat = navigator.platform || "Device";
+      const ua = /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Desktop";
+      return `${ua} (${plat})`;
+    }
+
+    async function callBackend(payload) {
+      const res = await fetch(CONFIG.authApiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
+      document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + sec);
+      if (target) target.classList.add("active");
+      if (sec === "portal" && !selectedClass) {
+        const defaultCls = CONFIG.classes.find(c => c.id === (session?.classId || "CLASS9"));
+        if (defaultCls) selectClass(defaultCls, false);
+      }
     }
 
     function renderClasses() {
@@ -1121,10 +806,21 @@ const CONFIG = {
       document.getElementById("wsTitle").textContent = `${cls.label} (${cls.id})`;
       document.getElementById("wsSubtitle").textContent = `${cls.group} · 5 Tabs per Chapter`;
 
-      const chapters = CONFIG.chapters[cls.id] || [];
       const list = document.getElementById("chapterList");
       list.innerHTML = "";
 
+      if (session && session.classId && session.classId !== cls.id) {
+        selectedChapter = null;
+        document.getElementById("tabPanel").innerHTML = `
+          <div class="empty-state">
+            <h3>CLASS_MISMATCH</h3>
+            <p>Aapka code <strong>${session.code}</strong> sirf <strong>${session.classId}</strong> ke liye locked hai. <strong>${cls.id}</strong> open nahi ho sakta.</p>
+          </div>`;
+        if (shouldScroll) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
+      const chapters = CONFIG.chapters[cls.id] || [];
       if (chapters.length === 0) {
         selectedChapter = null;
         renderTabContent();
@@ -1158,16 +854,70 @@ const CONFIG = {
       return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : url;
     }
 
-    function renderTabContent() {
+    async function renderTabContent() {
       const panel = document.getElementById("tabPanel");
       if (!selectedClass) return;
+
+      if (session && session.classId && session.classId !== selectedClass.id) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <h3>CLASS_MISMATCH</h3>
+            <p>Aapka code <strong>${session.code}</strong> sirf <strong>${session.classId}</strong> ke liye locked hai.</p>
+          </div>`;
+        return;
+      }
+
+      const pageKey = selectedChapter ? `${selectedChapter.id}_${selectedTab}` : `${selectedClass.id}_SUB_CH01_${selectedTab}`;
+
+      if (session && session.code && CONFIG.authApiUrl) {
+        panel.innerHTML = `<div class="empty-state">Verifying access & loading <code>${pageKey}</code>...</div>`;
+        try {
+          const data = await callBackend({
+            action: "verify_and_load",
+            student_code: session.code,
+            class_id: selectedClass.id,
+            page_key: pageKey,
+            device_id: getOrCreateDeviceId(),
+            device_label: getDeviceLabel()
+          });
+
+          if (!data.ok) {
+            panel.innerHTML = `
+              <div class="empty-state">
+                <h3>${data.code || "ACCESS_DENIED"}</h3>
+                <p>${data.message || "Aapko is class/tab ka access nahi hai."}</p>
+                <code>${pageKey}</code>
+              </div>`;
+            return;
+          }
+
+          if (data.page && data.page.url_or_id) {
+            if (String(data.page.source_type).toUpperCase() === "YT") {
+              panel.innerHTML = `
+                <strong>${data.page.title || "Chapter Video"}</strong>
+                <iframe class="embed-box" src="${toYouTubeEmbed(data.page.url_or_id)}" title="YouTube video" allowfullscreen loading="lazy"></iframe>`;
+              return;
+            }
+            panel.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <strong>${data.page.title || pageKey}</strong>
+                <a class="btn btn-primary btn-sm" href="${data.page.url_or_id}" target="_blank" rel="noopener">Open Full Page ↗</a>
+              </div>
+              <iframe class="gas-frame" src="${data.page.url_or_id}" title="${data.page.title || pageKey}" loading="lazy"></iframe>`;
+            return;
+          }
+        } catch (err) {
+          panel.innerHTML = `<div class="empty-state"><h3>Backend Error</h3><p>${err.message}</p></div>`;
+          return;
+        }
+      }
 
       if (!selectedChapter) {
         panel.innerHTML = `
           <div class="empty-state">
             <h3>${selectedClass.label} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Is class ke backend pages jald hi link honge:</p>
-            <code>${selectedClass.id}_SUB_CH01_${selectedTab}</code>
+            <p>Login karke apni assigned class ka content kholein:</p>
+            <code>${pageKey}</code>
           </div>`;
         return;
       }
@@ -1177,8 +927,8 @@ const CONFIG = {
         panel.innerHTML = `
           <div class="empty-state">
             <h3>${selectedChapter.title} — ${TAB_LABELS[selectedTab]}</h3>
-            <p>Tab ready hai — backend content aate hi yahan load hoga.</p>
-            <code>${selectedChapter.id}_${selectedTab}</code>
+            <p>Tab ready hai — Sheets ke <code>Pages</code> tab mein row add karte hi yahan load hoga.</p>
+            <code>${pageKey}</code>
           </div>`;
         return;
       }
@@ -1209,19 +959,47 @@ const CONFIG = {
     }
     function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
 
-    function submitStudentCode() {
+    async function submitStudentCode() {
       const code = document.getElementById("studentCodeInput").value.trim().toUpperCase();
       if (!code) return alert("Kripya student code dalein.");
-      session = { code, deviceId: getOrCreateDeviceId() };
-      localStorage.setItem("lsms_demo_session", JSON.stringify(session));
-      updateSessionUI();
-      closeLoginModal();
-      switchSection("portal");
+
+      try {
+        const data = await callBackend({
+          action: "verify_and_load",
+          student_code: code,
+          class_id: "",
+          page_key: "",
+          device_id: getOrCreateDeviceId(),
+          device_label: getDeviceLabel()
+        });
+
+        if (!data.ok) {
+          alert(`${data.code || "ERROR"}: ${data.message || "Access denied"}`);
+          return;
+        }
+
+        session = {
+          code: data.student_code,
+          name: data.name,
+          classId: data.class_id,
+          sessionId: data.session_id,
+          deviceId: getOrCreateDeviceId()
+        };
+        localStorage.setItem("lsms_session", JSON.stringify(session));
+        updateSessionUI();
+        closeLoginModal();
+        switchSection("portal");
+
+        const assignedCls = CONFIG.classes.find(c => c.id === data.class_id);
+        if (assignedCls) selectClass(assignedCls, false);
+      } catch (err) {
+        alert("Backend se connect nahi ho paya: " + err.message);
+      }
     }
 
     function logoutDemo() {
       session = null;
-      localStorage.removeItem("lsms_demo_session");
+      localStorage.removeItem("lsms_session");
       updateSessionUI();
     }
 
@@ -1230,11 +1008,11 @@ const CONFIG = {
       const logoutBtn = document.getElementById("logoutBtn");
       const loginBtn = document.getElementById("loginBtn");
       if (session) {
-        statusText.innerHTML = `<strong>Logged In (Preview):</strong> Code <code>${session.code}</code> · Device <code>${session.deviceId}</code>`;
+        statusText.innerHTML = `<strong>Verified:</strong> ${session.name || ""} (<code>${session.code}</code>) · Class <strong>${session.classId}</strong> · Device <code>${session.deviceId}</code>`;
         logoutBtn.style.display = "inline-block";
         loginBtn.textContent = session.code;
       } else {
-        statusText.innerHTML = `<strong>Preview Mode:</strong> Frontend live hai. Backend (Apps Script real code lock + max 3 devices) next phase mein connect hoga.`;
+        statusText.innerHTML = `<strong>Guest Mode:</strong> Preview open hai. Class-locked access & max 3-device check ke liye Student Login karein.`;
         logoutBtn.style.display = "none";
         loginBtn.textContent = "Student Login";
       }
